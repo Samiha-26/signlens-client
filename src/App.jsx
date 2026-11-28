@@ -1,122 +1,127 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import React, { useState, useEffect } from 'react';
+import Header from './components/Header';
+import NavigationTabs from './components/NavigationTabs';
+import ImageUpload from './components/ImageUpload';
+import WebcamModal from './components/WebcamModal';
+import { Camera, Image as ImageIcon } from 'lucide-react';
+import { checkServerHealth, fetchModelInfo } from './services/api';
 
-function App() {
-  const [count, setCount] = useState(0)
+export default function App() {
+  const [activeTab, setActiveTab] = useState('demo');
+  const [isOnline, setIsOnline] = useState(false);
+  const [modelInfo, setModelInfo] = useState(null);
+  const [selectedFile, setSelectedFile] = useState(null);
+  const [previewUrl, setPreviewUrl] = useState(null);
+  const [isWebcamOpen, setIsWebcamOpen] = useState(false);
+
+  useEffect(() => {
+    // Initial health & model info check
+    const initServer = async () => {
+      const online = await checkServerHealth();
+      setIsOnline(online);
+      if (online) {
+        try {
+          const info = await fetchModelInfo();
+          setModelInfo(info);
+        } catch (e) {
+          console.error(e);
+        }
+      }
+    };
+    initServer();
+    const interval = setInterval(initServer, 5000);
+    return () => clearInterval(interval);
+  }, []);
+
+  const handleImageSelected = (file, url) => {
+    setSelectedFile(file);
+    setPreviewUrl(url);
+  };
+
+  const handleClearImage = () => {
+    setSelectedFile(null);
+    setPreviewUrl(null);
+  };
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <div className="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
+      <Header
+        isOnline={isOnline}
+        classCount={modelInfo?.num_classes || 38}
+      />
 
-      <div className="ticks"></div>
+      <NavigationTabs
+        activeTab={activeTab}
+        setActiveTab={setActiveTab}
+      />
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+      {activeTab === 'demo' ? (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          {/* Left: Input Selection */}
+          <div className="lg:col-span-4 space-y-5">
+            <div className="card-surface rounded-2xl p-5 space-y-4">
+              <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+                <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+                  1. Input Acquisition
+                </h2>
+                <span className="text-[11px] font-mono text-slate-500">Live Feeds</span>
+              </div>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+              {/* Input Action Buttons */}
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  onClick={() => setIsWebcamOpen(true)}
+                  className="py-2.5 px-3 rounded-xl card-surface-subtle hover:bg-slate-800 text-xs font-medium text-slate-200 transition-all flex items-center justify-center gap-2"
+                >
+                  <Camera className="w-4 h-4 text-blue-400" />
+                  <span>Open Webcam</span>
+                </button>
+                <div className="py-2.5 px-3 rounded-xl bg-blue-600/10 border border-blue-500/20 text-xs font-medium text-blue-300 flex items-center justify-center gap-2">
+                  <ImageIcon className="w-4 h-4 text-blue-400" />
+                  <span>Upload / Drag</span>
+                </div>
+              </div>
+
+              {/* Upload Dropzone */}
+              <ImageUpload
+                onImageSelected={handleImageSelected}
+                currentPreview={previewUrl}
+                currentFile={selectedFile}
+                onClear={handleClearImage}
+              />
+            </div>
+          </div>
+
+          {/* Right: Preview Area */}
+          <div className="lg:col-span-8">
+            <div className="card-surface rounded-2xl p-6 space-y-4 text-center">
+              <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-300 text-left border-b border-slate-800 pb-3">
+                Preview & Telemetry Viewport
+              </h2>
+              {previewUrl ? (
+                <div className="max-w-xs mx-auto aspect-square rounded-xl overflow-hidden border border-slate-700 bg-black flex items-center justify-center">
+                  <img src={previewUrl} alt="Selected Sign" className="w-full h-full object-contain" />
+                </div>
+              ) : (
+                <div className="py-16 text-slate-500 text-xs">
+                  Upload an image or capture a sign with your webcam to start classification.
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      ) : (
+        <div className="card-surface rounded-2xl p-6 text-center text-slate-400 text-sm">
+          Benchmarks View loading...
+        </div>
+      )}
+
+      {/* Live Camera Modal */}
+      <WebcamModal
+        isOpen={isWebcamOpen}
+        onClose={() => setIsWebcamOpen(false)}
+        onCapture={handleImageSelected}
+      />
+    </div>
+  );
 }
-
-export default App
