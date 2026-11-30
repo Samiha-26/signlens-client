@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Sparkles } from 'lucide-react';
-import { fetchSamples } from '../services/api';
+import { fetchSamples, resolveApiPath } from '../services/api';
 
 export default function SamplePicker({ onSelectSample, activeSampleId }) {
   const [samples, setSamples] = useState([]);
@@ -36,7 +36,7 @@ export default function SamplePicker({ onSelectSample, activeSampleId }) {
   const handlePickSample = async (sample) => {
     setIsLoading(true);
     try {
-      const response = await fetch(sample.url);
+      const response = await fetch(resolveApiPath(sample.url));
       const blob = await response.blob();
       const file = new File([blob], sample.filename || `${sample.id}.jpg`, { type: 'image/jpeg' });
       const previewUrl = URL.createObjectURL(blob);

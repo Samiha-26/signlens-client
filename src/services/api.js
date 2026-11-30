@@ -1,4 +1,16 @@
-const API_BASE = import.meta.env.VITE_API_BASE || '/api';
+export const API_BASE = (import.meta.env.VITE_API_BASE || '/api').replace(/\/+$/, '');
+
+/**
+ * Resolves a backend-relative /api/... path against the configured API_BASE.
+ * @param {string} path
+ * @returns {string}
+ */
+export function resolveApiPath(path) {
+  if (!path) return '';
+  if (path.startsWith('http://') || path.startsWith('https://')) return path;
+  const normalized = path.startsWith('/api') ? path.slice(4) : path;
+  return `${API_BASE}${normalized.startsWith('/') ? '' : '/'}${normalized}`;
+}
 
 /**
  * Predicts sign class and applies camera stress degradation filters.
