@@ -17,11 +17,11 @@ export default function Header({ isOnline = true, latency = null, classCount = 3
                 Sign<span className="bg-gradient-to-r from-blue-400 to-indigo-400 bg-clip-text text-transparent">Lens</span>
               </h1>
               <span className="px-2.5 py-0.5 rounded-full text-xs font-mono font-medium bg-blue-500/10 text-blue-400 border border-blue-500/20">
-                Augmented YOLOv8n-cls
+                YOLOv8n • MobileNetV2 • EfficientNetB0
               </span>
             </div>
             <p className="text-xs text-slate-400 mt-1 font-normal">
-              Robust Sign Language Recognition Under Real-World Camera Degradations
+              Bangla Sign Language Recognition &amp; Multi-Model Stress Evaluation
             </p>
           </div>
         </div>

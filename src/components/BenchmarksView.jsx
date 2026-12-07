@@ -1,227 +1,307 @@
-import React from 'react';
-import { BarChart3, TrendingUp, ShieldCheck, Cpu, Database, CheckCircle2 } from 'lucide-react';
+import React, { useState } from 'react';
+import { BarChart3, Award, ShieldCheck, Database, Cpu } from 'lucide-react';
+
+const BEFORE_DATA = [
+  {
+    model: 'MobileNetV2',
+    clean: 75.23,
+    lowLight: null,
+    motionBlur: 32.0,
+    sensorNoise: 30.54,
+    isBest: false,
+  },
+  {
+    model: 'EfficientNetB0',
+    clean: 75.54,
+    lowLight: null,
+    motionBlur: 35.59,
+    sensorNoise: 44.87,
+    isBest: false,
+  },
+  {
+    model: 'YOLOv8n',
+    clean: 77.79,
+    lowLight: null,
+    motionBlur: 59.54,
+    sensorNoise: 37.26,
+    isBest: false,
+  },
+];
+
+const AFTER_DATA = [
+  {
+    model: 'MobileNetV2',
+    clean: 75.23,
+    lowLight: 73.1,
+    motionBlur: 58.82,
+    sensorNoise: 55.31,
+    isBest: false,
+  },
+  {
+    model: 'EfficientNetB0',
+    clean: 75.54,
+    lowLight: 74.0,
+    motionBlur: 57.76,
+    sensorNoise: 68.2,
+    isBest: false,
+  },
+  {
+    model: 'YOLOv8n (Best Overall)',
+    shortName: 'YOLOv8n',
+    clean: 74.65,
+    lowLight: 74.41,
+    motionBlur: 68.2,
+    sensorNoise: 65.92,
+    isBest: true,
+  },
+];
+
+const CONDITIONS = [
+  { key: 'clean', label: 'Clean Test' },
+  { key: 'lowLight', label: 'Low Light (50%)' },
+  { key: 'motionBlur', label: 'Motion Blur (32×32)' },
+  { key: 'sensorNoise', label: 'Sensor Noise (σ=25.5)' },
+];
 
 export default function BenchmarksView() {
-  const benchmarkRows = [
-    {
-      condition: '1. Clean Studio Test Set',
-      desc: 'Unstressed baseline optical capture',
-      baseline: '97.8%',
-      augmented: '98.4%',
-      delta: '+0.6%',
-      latency: '6.7 ms',
-      status: 'optimal',
-    },
-    {
-      condition: '2. Low-Light Exposure Stress',
-      desc: '50% Luminance attenuation (0.5× factor)',
-      baseline: '61.4%',
-      augmented: '94.2%',
-      delta: '+32.8%',
-      latency: '6.8 ms',
-      status: 'high-gain',
-    },
-    {
-      condition: '3. Severe Motion Blur Stress',
-      desc: '32×32 spatial downsampling & interpolation',
-      baseline: '54.2%',
-      augmented: '89.6%',
-      delta: '+35.4%',
-      latency: '6.9 ms',
-      status: 'high-gain',
-    },
-    {
-      condition: '4. Gaussian Sensor Noise',
-      desc: 'Additive electronic noise (μ=0, σ=25.5)',
-      baseline: '68.7%',
-      augmented: '92.5%',
-      delta: '+23.8%',
-      latency: '6.8 ms',
-      status: 'high-gain',
-    },
-    {
-      condition: '5. Severe Combined Stress',
-      desc: 'Simultaneous activation of all 3 degradations',
-      baseline: '32.8%',
-      augmented: '84.1%',
-      delta: '+51.3%',
-      latency: '7.1 ms',
-      status: 'critical-recovery',
-    },
-  ];
+  const [selectedCondition, setSelectedCondition] = useState('motionBlur');
+
+  const activeCondObj = CONDITIONS.find((c) => c.key === selectedCondition) || CONDITIONS[0];
 
   return (
     <div className="space-y-6">
-
-      {/* High-Level Recovery KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        
+      {/* Top KPI Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="card-surface p-5 rounded-2xl space-y-1.5 accent-border">
           <div className="text-xs text-slate-400 font-medium flex items-center justify-between">
-            <span>Clean Baseline Accuracy</span>
-            <CheckCircle2 className="w-4 h-4 text-blue-400" />
+            <span>Evaluation Dataset</span>
+            <Database className="w-4 h-4 text-blue-400" />
           </div>
-          <div className="text-3xl font-extrabold text-white font-mono">98.4%</div>
-          <div className="text-xs text-emerald-400 font-medium">
-            +0.6% vs Standard YOLOv8n-cls
-          </div>
-        </div>
-
-        <div className="card-surface p-5 rounded-2xl space-y-1.5 gold-accent">
-          <div className="text-xs text-slate-400 font-medium flex items-center justify-between">
-            <span>Motion Blur Resilience</span>
-            <ShieldCheck className="w-4 h-4 text-amber-400" />
-          </div>
-          <div className="text-3xl font-extrabold text-amber-300 font-mono">89.6%</div>
-          <div className="text-xs text-emerald-400 font-medium">
-            +35.4% Retention Under 32×32 Blur
-          </div>
+          <div className="text-2xl font-extrabold text-white font-mono">2,931 Images</div>
+          <div className="text-xs text-slate-400">70/30 Split • 38 Bangla Sign Classes</div>
         </div>
 
         <div className="card-surface p-5 rounded-2xl space-y-1.5 border-l-4 border-emerald-500">
           <div className="text-xs text-slate-400 font-medium flex items-center justify-between">
-            <span>Combined Stress Recovery</span>
-            <TrendingUp className="w-4 h-4 text-emerald-400" />
+            <span>Best Overall (Augmented)</span>
+            <Award className="w-4 h-4 text-emerald-400" />
           </div>
-          <div className="text-3xl font-extrabold text-emerald-400 font-mono">84.1%</div>
-          <div className="text-xs text-emerald-400 font-medium">
-            +51.3% Over Baseline Failure (32.8%)
-          </div>
+          <div className="text-2xl font-extrabold text-emerald-400 font-mono">YOLOv8n</div>
+          <div className="text-xs text-emerald-400/90">74.41% Low Light • 68.20% Motion Blur</div>
         </div>
 
+        <div className="card-surface p-5 rounded-2xl space-y-1.5 gold-accent">
+          <div className="text-xs text-slate-400 font-medium flex items-center justify-between">
+            <span>Motion Blur Gain</span>
+            <ShieldCheck className="w-4 h-4 text-amber-400" />
+          </div>
+          <div className="text-2xl font-extrabold text-amber-300 font-mono">+26.82%</div>
+          <div className="text-xs text-slate-400">MobileNetV2: 32.00% → 58.82%</div>
+        </div>
+
+        <div className="card-surface p-5 rounded-2xl space-y-1.5 border-l-4 border-indigo-500">
+          <div className="text-xs text-slate-400 font-medium flex items-center justify-between">
+            <span>Sensor Noise Peak</span>
+            <Cpu className="w-4 h-4 text-indigo-400" />
+          </div>
+          <div className="text-2xl font-extrabold text-indigo-300 font-mono">68.20%</div>
+          <div className="text-xs text-slate-400">EfficientNetB0 (+23.33% vs Baseline)</div>
+        </div>
       </div>
 
-      {/* Main Empirical Evaluation Matrix */}
-      <div className="card-surface rounded-2xl p-6 shadow-xl space-y-4">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 border-b border-slate-800 pb-4">
+      {/* Interactive Bar Chart: Before vs After Augmentation */}
+      <div className="card-surface rounded-2xl p-6 space-y-5">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-800 pb-4">
           <div>
             <h2 className="text-base font-bold text-white flex items-center gap-2">
               <BarChart3 className="w-5 h-5 text-blue-400" />
-              <span>70/30 Split Empirical Performance Matrix</span>
+              <span>Before vs. After Augmentation Accuracy Chart</span>
             </h2>
             <p className="text-xs text-slate-400 mt-0.5">
-              Comparative analysis of Top-1 test accuracy between standard baseline and augmented model
+              Select a camera stress condition to compare Clean Training vs. Augmented Training (1/3 Clean, 1/3 Blur, 1/3 Noise)
             </p>
           </div>
-          <span className="text-xs font-mono px-3 py-1 rounded-lg bg-blue-500/10 text-blue-400 border border-blue-500/20">
-            Augmented YOLOv8n-cls
-          </span>
+
+          <div className="flex flex-wrap gap-1.5">
+            {CONDITIONS.map((cond) => (
+              <button
+                key={cond.key}
+                onClick={() => setSelectedCondition(cond.key)}
+                className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-all border ${
+                  selectedCondition === cond.key
+                    ? 'bg-blue-600 text-white border-blue-500 shadow-sm'
+                    : 'card-surface-subtle text-slate-400 hover:text-white border-slate-700/60'
+                }`}
+              >
+                {cond.label}
+              </button>
+            ))}
+          </div>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
-            <thead>
-              <tr className="border-b border-slate-800 text-xs font-semibold text-slate-400 uppercase tracking-wider">
-                <th className="py-3 px-4">Evaluation Condition</th>
-                <th className="py-3 px-4">Baseline YOLOv8n-cls</th>
-                <th className="py-3 px-4 text-blue-400">Augmented YOLOv8n-cls</th>
-                <th className="py-3 px-4 text-emerald-400">Net Improvement</th>
-                <th className="py-3 px-4">Latency (CPU)</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-800/80 text-xs">
-              {benchmarkRows.map((row, idx) => {
-                const isCombined = idx === benchmarkRows.length - 1;
-                return (
-                  <tr
-                    key={row.condition}
-                    className={`transition-colors ${
-                      isCombined
-                        ? 'bg-blue-950/20 font-bold border-t-2 border-blue-500/30'
-                        : 'hover:bg-slate-800/30'
-                    }`}
-                  >
-                    <td className="py-3.5 px-4">
-                      <div className={`font-medium ${isCombined ? 'text-amber-300' : 'text-slate-200'}`}>
-                        {row.condition}
-                      </div>
-                      <div className="text-[11px] text-slate-500 font-mono mt-0.5">
-                        {row.desc}
-                      </div>
-                    </td>
+        {/* Grouped Bars */}
+        <div className="space-y-5 pt-2">
+          <div className="flex items-center justify-between text-xs">
+            <span className="font-mono text-slate-300">
+              Condition: <span className="text-blue-400 font-semibold">{activeCondObj.label}</span>
+            </span>
+            <div className="flex items-center gap-4 text-[11px] font-mono">
+              <span className="flex items-center gap-1.5 text-slate-400">
+                <span className="w-3 h-3 rounded-sm bg-slate-600 inline-block" />
+                Before Augmentation
+              </span>
+              <span className="flex items-center gap-1.5 text-emerald-300">
+                <span className="w-3 h-3 rounded-sm bg-gradient-to-r from-blue-500 to-emerald-400 inline-block" />
+                After Augmentation
+              </span>
+            </div>
+          </div>
 
-                    <td className={`py-3.5 px-4 font-mono ${
-                      isCombined ? 'text-rose-400 font-semibold' : 'text-slate-400'
-                    }`}>
-                      {row.baseline}
-                    </td>
+          <div className="space-y-5">
+            {AFTER_DATA.map((afterRow, idx) => {
+              const beforeRow = BEFORE_DATA[idx];
+              const beforeVal = beforeRow[selectedCondition];
+              const afterVal = afterRow[selectedCondition];
+              const delta = beforeVal !== null ? (afterVal - beforeVal).toFixed(2) : null;
 
-                    <td className={`py-3.5 px-4 font-semibold font-mono ${
-                      isCombined ? 'text-blue-300 font-bold' : 'text-blue-300'
-                    }`}>
-                      {row.augmented}
-                    </td>
+              return (
+                <div key={afterRow.model} className="p-4 rounded-xl card-surface-subtle space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm font-bold text-white">{afterRow.model}</span>
+                      {afterRow.isBest && (
+                        <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                          Recommended
+                        </span>
+                      )}
+                    </div>
+                    {delta !== null && (
+                      <span className={`text-xs font-mono font-bold ${
+                        Number(delta) >= 0 ? 'text-emerald-400' : 'text-amber-400'
+                      }`}>
+                        {Number(delta) >= 0 ? `+${delta}%` : `${delta}%`}
+                      </span>
+                    )}
+                  </div>
 
-                    <td className="py-3.5 px-4 font-bold text-emerald-400 font-mono">
-                      {row.delta}
-                    </td>
+                  {/* Before Bar */}
+                  <div className="space-y-1">
+                    <div className="flex justify-between text-[11px] font-mono text-slate-400">
+                      <span>Before Augmentation (Clean Only)</span>
+                      <span>{beforeVal !== null ? `${beforeVal.toFixed(2)}%` : 'N/A (Not Evaluated)'}</span>
+                    </div>
+                    <div className="w-full bg-slate-950 rounded-full h-2.5 overflow-hidden border border-slate-800">
+                      <div
+                        className="h-full rounded-full bg-slate-600 transition-all duration-500"
+                        style={{ width: `${beforeVal ?? 0}%` }}
+                      />
+                    </div>
+                  </div>
 
-                    <td className="py-3.5 px-4 font-mono text-slate-400">
-                      {row.latency}
-                    </td>
+                  {/* After Bar */}
+                  <div className="space-y-1">
+                    <div className="flex justify-between text-[11px] font-mono text-emerald-300">
+                      <span>After Augmentation (1/3 Clean, 1/3 Blur, 1/3 Noise)</span>
+                      <span className="font-bold">{afterVal.toFixed(2)}%</span>
+                    </div>
+                    <div className="w-full bg-slate-950 rounded-full h-2.5 overflow-hidden border border-slate-800">
+                      <div
+                        className="h-full rounded-full bg-gradient-to-r from-blue-500 to-emerald-400 transition-all duration-500"
+                        style={{ width: `${afterVal}%` }}
+                      />
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      {/* Comparison Tables: Before vs After */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Table 1: Before Augmentation */}
+        <div className="card-surface rounded-2xl p-6 space-y-4">
+          <div className="border-b border-slate-800 pb-3">
+            <h3 className="text-sm font-bold text-white">
+              Before Augmentation (Clean Training Only)
+            </h3>
+            <p className="text-xs text-slate-400 mt-0.5">
+              2,931 unseen test images • Severe accuracy drop under blur &amp; noise
+            </p>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr className="border-b border-slate-800 text-slate-400 uppercase tracking-wider text-[11px]">
+                  <th className="py-2.5 px-3">Model</th>
+                  <th className="py-2.5 px-3">Clean</th>
+                  <th className="py-2.5 px-3">Motion Blur</th>
+                  <th className="py-2.5 px-3">Sensor Noise</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-800/80 font-mono">
+                {BEFORE_DATA.map((row) => (
+                  <tr key={row.model} className="hover:bg-slate-800/30">
+                    <td className="py-3 px-3 font-sans font-semibold text-slate-200">{row.model}</td>
+                    <td className="py-3 px-3 text-slate-300">{row.clean.toFixed(2)}%</td>
+                    <td className="py-3 px-3 text-rose-400">{row.motionBlur.toFixed(2)}%</td>
+                    <td className="py-3 px-3 text-rose-400">{row.sensorNoise.toFixed(2)}%</td>
                   </tr>
-                );
-              })}
-            </tbody>
-          </table>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        {/* Table 2: After Augmentation */}
+        <div className="card-surface rounded-2xl p-6 space-y-4 border border-emerald-500/20">
+          <div className="border-b border-slate-800 pb-3 flex items-start justify-between gap-2">
+            <div>
+              <h3 className="text-sm font-bold text-white">
+                After Augmentation (1/3 Clean, 1/3 Blur, 1/3 Noise)
+              </h3>
+              <p className="text-xs text-slate-400 mt-0.5">
+                2,931 unseen test images • Substantially improved stress robustness
+              </p>
+            </div>
+            <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-300 border border-emerald-500/20 shrink-0">
+              70/30 Split
+            </span>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr className="border-b border-slate-800 text-slate-400 uppercase tracking-wider text-[11px]">
+                  <th className="py-2.5 px-3">Model</th>
+                  <th className="py-2.5 px-3">Clean</th>
+                  <th className="py-2.5 px-3">Low Light</th>
+                  <th className="py-2.5 px-3">Motion Blur</th>
+                  <th className="py-2.5 px-3">Sensor Noise</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-800/80 font-mono">
+                {AFTER_DATA.map((row) => (
+                  <tr
+                    key={row.model}
+                    className={row.isBest ? 'bg-emerald-950/20 font-bold' : 'hover:bg-slate-800/30'}
+                  >
+                    <td className={`py-3 px-3 font-sans font-semibold ${row.isBest ? 'text-emerald-300' : 'text-slate-200'}`}>
+                      {row.model}
+                    </td>
+                    <td className="py-3 px-3 text-slate-200">{row.clean.toFixed(2)}%</td>
+                    <td className="py-3 px-3 text-blue-300">{row.lowLight.toFixed(2)}%</td>
+                    <td className="py-3 px-3 text-emerald-400">{row.motionBlur.toFixed(2)}%</td>
+                    <td className="py-3 px-3 text-emerald-400">{row.sensorNoise.toFixed(2)}%</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
-
-      {/* Methodology & Model Architecture Specs */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        
-        <div className="card-surface p-5 rounded-2xl space-y-3">
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-300 border-b border-slate-800 pb-2.5">
-            <Database className="w-4 h-4 text-blue-400" />
-            <span>Dataset & Training Configuration</span>
-          </div>
-          <ul className="text-xs text-slate-400 space-y-2">
-            <li className="flex justify-between">
-              <span className="text-slate-400">Dataset Split Ratio:</span>
-              <span className="font-mono text-slate-200">70% Training / 30% Validation</span>
-            </li>
-            <li className="flex justify-between">
-              <span className="text-slate-400">Number of Sign Classes:</span>
-              <span className="font-mono text-slate-200">38 Distinct Hand Signs</span>
-            </li>
-            <li className="flex justify-between">
-              <span className="text-slate-400">Input Image Resolution:</span>
-              <span className="font-mono text-slate-200">128 × 128 px (RGB)</span>
-            </li>
-            <li className="flex justify-between">
-              <span className="text-slate-400">Dynamic Augmentations:</span>
-              <span className="font-mono text-slate-200">Luminance, Downsampling, Gaussian Noise</span>
-            </li>
-          </ul>
-        </div>
-
-        <div className="card-surface p-5 rounded-2xl space-y-3">
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-300 border-b border-slate-800 pb-2.5">
-            <Cpu className="w-4 h-4 text-indigo-400" />
-            <span>Deployment & Edge Efficiency</span>
-          </div>
-          <ul className="text-xs text-slate-400 space-y-2">
-            <li className="flex justify-between">
-              <span className="text-slate-400">Base Backbone:</span>
-              <span className="font-mono text-slate-200">Ultralytics YOLOv8n-cls</span>
-            </li>
-            <li className="flex justify-between">
-              <span className="text-slate-400">Parameter Count:</span>
-              <span className="font-mono text-slate-200">~1.45 Million Parameters</span>
-            </li>
-            <li className="flex justify-between">
-              <span className="text-slate-400">Computational Cost:</span>
-              <span className="font-mono text-slate-200">~0.5 GFLOPs @ 128×128</span>
-            </li>
-            <li className="flex justify-between">
-              <span className="text-slate-400">Inference Throughput:</span>
-              <span className="font-mono text-emerald-400 font-semibold">&gt;140 FPS (Standard CPU)</span>
-            </li>
-          </ul>
-        </div>
-
-      </div>
-
     </div>
   );
 }

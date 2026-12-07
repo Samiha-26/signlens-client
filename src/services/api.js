@@ -19,11 +19,13 @@ export function resolveApiPath(path) {
  * @param {boolean} filters.low_light - 50% brightness reduction.
  * @param {boolean} filters.motion_blur - 32x32 spatial downsampling.
  * @param {boolean} filters.sensor_noise - Gaussian noise (mean=0, std=25.5).
- * @returns {Promise<Object>} Prediction result with Top-1, Top-5, latency, and base64 degraded image.
+ * @param {string} modelMode - 'yolov8n' | 'mobilenetv2' | 'efficientnetb0' | 'all'
+ * @returns {Promise<Object>} Prediction result(s) and base64 degraded image.
  */
-export async function predictSign(file, filters = {}) {
+export async function predictSign(file, filters = {}, modelMode = 'yolov8n') {
   const formData = new FormData();
   formData.append('file', file);
+  formData.append('model_mode', modelMode);
   formData.append('low_light', Boolean(filters.low_light));
   formData.append('motion_blur', Boolean(filters.motion_blur));
   formData.append('sensor_noise', Boolean(filters.sensor_noise));
